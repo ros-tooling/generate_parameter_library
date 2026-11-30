@@ -300,9 +300,11 @@ cpp_namespace:
 
 On the node, `control_mode` is a string parameter.
 A `one_of<>` validator with the `enum_values` is added automatically and runs before any other validator, so a value that is not listed is rejected; writing `one_of<>` yourself is an error.
-The values are used verbatim as enumerators, so each must be an identifier that starts with a letter and is not a C++ or Python keyword.
-They must be unique, and `default_value` must be one of them.
-Prefer lowercase values: uppercase ones such as `ERROR` (a macro on Windows), `NULL` or `EOF` collide with common macros in C++.
+The values are the parameter strings, matched exactly. The enumerators are the values in upper case, so `velocity` is set as `"velocity"` and appears in code as `VELOCITY`.
+Each value must be an identifier that starts with a letter, and the values must be unique, also when case is ignored.
+`default_value` must be one of them.
+A value whose enumerator is a common C/C++ macro is rejected: `DELETE`, `DOMAIN`, `EOF`, `ERROR`, `FALSE`, `IN`, `INFINITY`, `MAX`, `MIN`, `NAN`, `NULL`, `OPTIONAL`, `OUT`, `OVERFLOW`, `TRUE` and `UNDERFLOW`.
+Other macros from headers you include can still collide, which shows as a confusing compile error.
 Quote values such as `on`, `off`, `yes` or `no`, which YAML otherwise reads as booleans.
 
 The enum is named after the parameter in PascalCase (`ControlMode`) and declared in the struct that holds the parameter, `Params` or the struct of its group.
@@ -310,10 +312,10 @@ Its name must differ from that struct, `Params` and the other members of the str
 In C++, it is an `enum class`, and string conversions are generated in the namespace:
 
 ```c++
-if (params.control_mode == cpp_namespace::Params::ControlMode::velocity) {
+if (params.control_mode == cpp_namespace::Params::ControlMode::VELOCITY) {
   // ...
 }
-RCLCPP_INFO(logger, "control mode: %s", to_string(params.control_mode).c_str());
+RCLCPP_INFO(logger, "control mode: %s", to_string(params.control_mode).c_str());  // "velocity"
 // throws std::invalid_argument for a string that is not listed
 auto mode = cpp_namespace::from_string<cpp_namespace::Params::ControlMode>("effort");
 ```
@@ -321,7 +323,7 @@ auto mode = cpp_namespace::from_string<cpp_namespace::Params::ControlMode>("effo
 In Python, the enum class derives from `(str, enum.Enum)`, so its members still compare equal to their strings:
 
 ```python
-params.control_mode == cpp_namespace.Params.ControlMode.velocity
+params.control_mode == cpp_namespace.Params.ControlMode.VELOCITY
 params.control_mode == "velocity"  # also True
 ```
 

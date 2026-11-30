@@ -85,9 +85,9 @@ rclcpp::Time __stamp;
 {% for enum in enums %}
     [[nodiscard]] inline std::string to_string({{enum.lang_type}} value) {
       switch (value) {
-{%- for value in enum.enum_values %}
-        case {{enum.lang_type}}::{{value}}:
-          return "{{value}}";
+{%- for enumerator in enum.enumerators %}
+        case {{enum.lang_type}}::{{enumerator.name}}:
+          return "{{enumerator.value}}";
 {%- endfor %}
       }
       throw std::invalid_argument("Invalid value of enum {{enum.lang_type}}");
@@ -95,9 +95,9 @@ rclcpp::Time __stamp;
 
     template <>
     [[nodiscard]] inline {{enum.lang_type}} from_string<{{enum.lang_type}}>(std::string_view value) {
-{%- for value in enum.enum_values %}
-      if (value == "{{value}}") {
-        return {{enum.lang_type}}::{{value}};
+{%- for enumerator in enum.enumerators %}
+      if (value == "{{enumerator.value}}") {
+        return {{enum.lang_type}}::{{enumerator.name}};
       }
 {%- endfor %}
       throw std::invalid_argument(fmt::format("Invalid value '{}' of enum {{enum.lang_type}}", value));
