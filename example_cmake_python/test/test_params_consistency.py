@@ -91,7 +91,7 @@ class TestParamsConsistency(unittest.TestCase):
     def test_control_mode(self):
         self.assertIs(
             self.params.control_mode,
-            admittance_controller.Params.ControlMode.position,
+            admittance_controller.Params.ControlMode.POSITION,
         )
         # the node holds a plain string, which the enum member compares equal to
         node_value = self.node.get_parameter('control_mode').value
@@ -342,7 +342,7 @@ class TestParamsConsistency(unittest.TestCase):
         updated_params = self.listener.get_params()
         self.assertIs(
             updated_params.control_mode,
-            admittance_controller.Params.ControlMode.effort,
+            admittance_controller.Params.ControlMode.EFFORT,
         )
         self.assertEqual(
             updated_params.control_mode,
@@ -361,7 +361,7 @@ class TestParamsConsistency(unittest.TestCase):
         listener = admittance_controller.ParamListener(self.node)
         self.assertIs(
             listener.get_params().control_mode,
-            admittance_controller.Params.ControlMode.velocity,
+            admittance_controller.Params.ControlMode.VELOCITY,
         )
 
     def test_update_lt_eq_fifteen(self):

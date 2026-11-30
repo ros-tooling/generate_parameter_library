@@ -29,6 +29,9 @@
 
 """Code generation and definition checks for `type: enum` parameters."""
 
+import enum
+import textwrap
+
 import pytest
 
 from generate_parameter_library_py.generate_cpp_header import run as run_cpp
@@ -78,12 +81,12 @@ def test_cpp_header_declares_enum_class_and_conversions(tmp_path):
     assert 'enum class ControlMode {' in header
     # C++ names the enum from the global namespace, which no nested type hides
     control_mode = '::test_params::Params::ControlMode'
-    assert f'{control_mode} control_mode = {control_mode}::position;' in header
+    assert f'{control_mode} control_mode = {control_mode}::POSITION;' in header
     assert '::test_params::Params::RequiredMode required_mode;' in header
     # a nested enum is declared in its group and named through it
     mode = '::test_params::Params::Pid::Mode'
     assert 'enum class Mode {' in header
-    assert f'{mode} mode = {mode}::pi;' in header
+    assert f'{mode} mode = {mode}::PI;' in header
     # the ROS parameter stays a string
     assert 'auto parameter = rclcpp::ParameterType::PARAMETER_STRING;' in header
     assert 'auto parameter = to_parameter_value(updated_params.control_mode);' in header
@@ -96,7 +99,10 @@ def test_cpp_header_declares_enum_class_and_conversions(tmp_path):
         f'updated_params.pid.mode = from_string<{mode}>(param.as_string());' in header
     )
     assert f'inline std::string to_string({control_mode} value) {{' in header
-    assert f'case {control_mode}::velocity:' in header
+    assert f'case {control_mode}::VELOCITY:' in header
+    assert 'return "velocity";' in header
+    assert 'if (value == "velocity") {' in header
+    assert f'return {control_mode}::VELOCITY;' in header
     assert f'inline auto to_parameter_value({mode} value) {{' in header
     # StackParams holds the enum declared in Params
     stack_params = header[header.index('struct StackParams {') :]
@@ -140,11 +146,11 @@ def test_python_module_declares_str_enum(tmp_path):
 
     assert 'import enum' in module
     assert 'class ControlMode(str, enum.Enum):' in module
-    assert 'position = "position"' in module
-    assert 'self.control_mode = self.ControlMode.position' in module
+    assert 'POSITION = "position"' in module
+    assert 'self.control_mode = self.ControlMode.POSITION' in module
     assert 'self.required_mode = None' in module
     assert 'class Mode(str, enum.Enum):' in module
-    assert 'self.mode = self.Mode.pi' in module
+    assert 'self.mode = self.Mode.PI' in module
     # declare_parameter gets the string value of the default
     assert 'parameter = updated_params.control_mode.value' in module
     assert (
@@ -237,12 +243,16 @@ def test_validate_config_checks_enum_values(tmp_path):
             "default value False, a boolean. .* quote it, e.g. 'on'",
         ),
         (['mode', 'type: enum', 'enum_values: [fast, "é"]'], 'not a valid identifier'),
-        (['mode', 'type: enum', 'enum_values: [fast, delete]'], 'keyword'),
-        (['mode', 'type: enum', 'enum_values: [fast, and]'], 'keyword'),
-        (['mode', 'type: enum', 'enum_values: [fast, lambda]'], 'keyword'),
-        (['mode', 'type: enum', 'enum_values: [fast, None]'], 'keyword'),
         (['mode', 'type: enum', 'enum_values: [fast, _slow_]'], "reserved by Python's"),
-        (['mode', 'type: enum', 'enum_values: [fast, mro]'], "reserved by Python's"),
+        (['mode', 'type: enum', 'enum_values: [fast, __slow]'], "reserved by Python's"),
+        (
+            ['mode', 'type: enum', 'enum_values: [fast, slow, Fast]'],
+            "Fast, fast in 'enum_values', which differ only in case",
+        ),
+        (
+            ['mode', 'type: enum', 'enum_values: [ok, eof]'],
+            'enumerator EOF, which is a common',
+        ),
         (
             ['mode', 'type: string', 'enum_values: [fast, slow]'],
             "'enum_values' is only valid for type 'enum'",
@@ -370,4 +380,24 @@ def test_group_named_params_does_not_hide_the_enum_type(tmp_path):
 
     assert 'struct Params {' in header.split('struct Pid {')[1]
     mode = '::test_params::Params::Pid::Mode'
-    assert f'{mode} mode = {mode}::a;' in header
+    assert f'{mode} mode = {mode}::A;' in header
+
+
+@pytest.mark.parametrize('language', ['cpp', 'python'])
+@pytest.mark.parametrize('value', ['and', 'lambda', 'None', 'mro', 'class'])
+def test_keyword_values_are_valid_once_upper_cased(tmp_path, language, value):
+    # the enumerator is the upper-cased value, which is not a keyword
+    parse(tmp_path, language, ['mode', 'type: enum', f'enum_values: [ok, {value}]'])
+
+
+def test_python_enum_members_are_upper_case_with_listed_values(tmp_path):
+    module = generate(tmp_path, run_python, 'params.py')
+    start = module.index('class ControlMode(str, enum.Enum):')
+    end = module.index('effort"', start) + len('effort"')
+    namespace = {'enum': enum}
+    exec(textwrap.dedent(module[start:end]), namespace)
+    control_mode = namespace['ControlMode']
+
+    assert [m.name for m in control_mode] == ['POSITION', 'VELOCITY', 'EFFORT']
+    assert control_mode('velocity') is control_mode.VELOCITY
+    assert control_mode.VELOCITY == 'velocity'
