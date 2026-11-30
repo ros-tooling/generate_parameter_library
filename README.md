@@ -303,7 +303,7 @@ A `one_of<>` validator with the `enum_values` is added automatically and runs be
 The values are the parameter strings, matched exactly. The enumerators are the values in upper case, so `velocity` is set as `"velocity"` and appears in code as `VELOCITY`.
 Each value must be an identifier that starts with a letter, and the values must be unique, also when case is ignored.
 `default_value` must be one of them.
-A value whose enumerator is a common C/C++ macro is rejected: `DELETE`, `DOMAIN`, `EOF`, `ERROR`, `FALSE`, `IN`, `INFINITY`, `MAX`, `MIN`, `NAN`, `NULL`, `OPTIONAL`, `OUT`, `OVERFLOW`, `TRUE` and `UNDERFLOW`.
+A value whose enumerator is a common C/C++ macro is rejected: `ABSOLUTE`, `DELETE`, `DOMAIN`, `EOF`, `ERROR`, `FALSE`, `IGNORE`, `IN`, `INFINITE`, `INFINITY`, `MAX`, `MIN`, `NAN`, `NULL`, `OPAQUE`, `OPTIONAL`, `OUT`, `OVERFLOW`, `RELATIVE`, `TRANSPARENT`, `TRUE` and `UNDERFLOW`.
 Other macros from headers you include can still collide, which shows as a confusing compile error.
 Quote values such as `on`, `off`, `yes` or `no`, which YAML otherwise reads as booleans.
 
