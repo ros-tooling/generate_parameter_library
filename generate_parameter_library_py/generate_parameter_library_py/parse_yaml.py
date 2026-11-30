@@ -223,6 +223,22 @@ CPP_KEYWORDS = frozenset(
 )
 
 
+# Macros from standard and common system headers, such as <cstdio>, <cmath>,
+# <sys/param.h> and <windows.h>, that an upper-cased enumerator would collide with.
+CPP_MACRO_NAMES = frozenset(
+    '''
+    ABSOLUTE DELETE DOMAIN EOF ERROR FALSE IGNORE IN INFINITE INFINITY MAX MIN
+    NAN NULL OPAQUE OPTIONAL OUT OVERFLOW RELATIVE TRANSPARENT TRUE UNDERFLOW
+    '''.split()
+)
+
+
+@typechecked
+def enumerator_name(value: str) -> str:
+    """The C++ enumerator and Python member of an enum value, which is upper-cased."""
+    return value.upper()
+
+
 # YAML 1.1 reads these words as booleans unless they are quoted.
 YAML_BOOL_HINT = (
     'YAML reads unquoted on/off, yes/no and true/false as booleans: '
@@ -252,23 +268,24 @@ def validate_enum_values(
                 f'Enum value {value!r} of parameter {param_name} is a boolean. '
                 + YAML_BOOL_HINT
             )
-        # The names are used verbatim as C++ enumerators and Python members.
+        # The upper-cased values name the C++ enumerators and Python members.
         if not (isinstance(value, str) and value.isascii() and value.isidentifier()):
             raise compile_error(
                 f'Enum value {value!r} of parameter {param_name} is not a valid '
                 'identifier.'
             )
-        if value in CPP_KEYWORDS or keyword.iskeyword(value):
-            raise compile_error(
-                f'Enum value {value!r} of parameter {param_name} is a C++ or '
-                'Python keyword.'
-            )
-        # Python's enum rejects _sunder_ names and 'mro', and does not make
-        # __private names members.
-        if value.startswith('_') or value == 'mro':
+        # Python's enum rejects _sunder_ names and does not make __private
+        # names members.
+        if value.startswith('_'):
             raise compile_error(
                 f'Enum value {value!r} of parameter {param_name} is reserved by '
                 "Python's enum module. Use a name that starts with a letter."
+            )
+        if enumerator_name(value) in CPP_MACRO_NAMES:
+            raise compile_error(
+                f'Enum value {value!r} of parameter {param_name} would declare the '
+                f'enumerator {enumerator_name(value)}, which is a common C/C++ macro. '
+                'Use another name.'
             )
     duplicates = sorted(
         {value for value in enum_values if enum_values.count(value) > 1}
@@ -277,6 +294,17 @@ def validate_enum_values(
         raise compile_error(
             f"Parameter {param_name} lists {', '.join(duplicates)} more than once "
             "in 'enum_values'."
+        )
+    # The enumerators are upper-cased, so values may not differ only in case.
+    names = [enumerator_name(value) for value in enum_values]
+    case_duplicates = sorted(
+        {value for value in enum_values if names.count(enumerator_name(value)) > 1}
+    )
+    if case_duplicates:
+        raise compile_error(
+            f"Parameter {param_name} lists {', '.join(case_duplicates)} in "
+            "'enum_values', which differ only in case and would declare the "
+            'same upper-case enumerator.'
         )
     if isinstance(default_value, bool):
         raise compile_error(
@@ -524,14 +552,22 @@ class CodeGenEnumVariable(CodeGenVariableBase):
         self.defined_base_type = 'string'
         func = self.conversion.defined_type_to_lang_type['string']
         self.lang_base_type = func('string', None)
-        if default_value is not None and language in ('cpp', 'python'):
+        if isinstance(default_value, str) and language in ('cpp', 'python'):
             self.lang_str_value = self.conversion.enum_value_to_str(
-                self.lang_type, default_value
+                self.lang_type, enumerator_name(default_value)
             )
 
     @property
     def enum_name(self):
         return self.enum_path[-1]
+
+    @property
+    def enumerators(self):
+        """The enumerator name and parameter string of each enum value."""
+        return [
+            {'name': enumerator_name(value), 'value': value}
+            for value in self.enum_values
+        ]
 
     def process_type(self, defined_type):
         return defined_type, self.enum_path
@@ -575,7 +611,7 @@ class EnumDeclaration:
     def __str__(self):
         data = {
             'enum_name': self.code_gen_variable.enum_name,
-            'enum_values': self.code_gen_variable.enum_values,
+            'enumerators': self.code_gen_variable.enumerators,
         }
         j2_template = Template(
             GenerateCode.templates['declare_enum'], keep_trailing_newline=True

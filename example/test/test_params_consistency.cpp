@@ -134,7 +134,7 @@ TEST_F(TestParamsConsistency, InterpolationMode) {
 
 TEST_F(TestParamsConsistency, ControlMode) {
   EXPECT_EQ(params_.control_mode,
-            admittance_controller::Params::ControlMode::position);
+            admittance_controller::Params::ControlMode::POSITION);
   EXPECT_EQ(to_string(params_.control_mode),
             node_->get_parameter("control_mode").as_string());
   EXPECT_EQ(param_listener_->get_stack_params().control_mode,
@@ -144,7 +144,7 @@ TEST_F(TestParamsConsistency, ControlMode) {
 TEST_F(TestParamsConsistency, ControlModeStringConversions) {
   using admittance_controller::Params;
   EXPECT_EQ(admittance_controller::from_string<Params::ControlMode>("velocity"),
-            Params::ControlMode::velocity);
+            Params::ControlMode::VELOCITY);
   EXPECT_THROW(
       (void)admittance_controller::from_string<Params::ControlMode>("torque"),
       std::invalid_argument);
@@ -371,7 +371,7 @@ TEST_F(TestParamsConsistency, UpdateEnumControlMode) {
   node_->set_parameters({rclcpp::Parameter("control_mode", "effort")});
   auto updated_params = param_listener_->get_params();
   EXPECT_EQ(updated_params.control_mode,
-            admittance_controller::Params::ControlMode::effort);
+            admittance_controller::Params::ControlMode::EFFORT);
   EXPECT_EQ(to_string(updated_params.control_mode),
             node_->get_parameter("control_mode").as_string());
 }
@@ -381,7 +381,7 @@ TEST_F(TestParamsConsistency, RejectEnumValueNotListed) {
       node_->set_parameters({rclcpp::Parameter("control_mode", "torque")});
   EXPECT_FALSE(result[0].successful);
   EXPECT_EQ(param_listener_->get_params().control_mode,
-            admittance_controller::Params::ControlMode::position);
+            admittance_controller::Params::ControlMode::POSITION);
   EXPECT_EQ(node_->get_parameter("control_mode").as_string(), "position");
 }
 
@@ -391,7 +391,7 @@ TEST_F(TestParamsConsistency, EnumReadFromDeclaredParameter) {
   admittance_controller::ParamListener listener(
       node_->get_node_parameters_interface());
   EXPECT_EQ(listener.get_params().control_mode,
-            admittance_controller::Params::ControlMode::velocity);
+            admittance_controller::Params::ControlMode::VELOCITY);
 }
 
 TEST_F(TestParamsConsistency, UpdateLtEqFifteen) {
