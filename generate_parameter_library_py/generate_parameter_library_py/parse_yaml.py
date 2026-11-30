@@ -725,6 +725,19 @@ class DeclareStruct:
         return code
 
 
+# Built-in validators that compare a numeric parameter against their arguments.
+NUMERIC_BOUND_VALIDATORS = {
+    'bounds',
+    'gt',
+    'gt_eq',
+    'lt',
+    'lt_eq',
+    'element_bounds',
+    'lower_element_bounds',
+    'upper_element_bounds',
+}
+
+
 class ValidationFunction:
     @typechecked
     def __init__(
@@ -742,6 +755,33 @@ class ValidationFunction:
         else:
             self.arguments = []
 
+    def is_expression(self, arg) -> bool:
+        """Whether a validator argument is code to emit as written, not a value.
+
+        A built-in bound validator on a numeric parameter compares numbers, so
+        text in its arguments can only be an expression in the generated
+        language, such as a constant from a header the parameter library
+        includes. The range of the parameter descriptor already emits it that
+        way.
+        """
+        return (
+            isinstance(arg, str)
+            and self.function_base_name in NUMERIC_BOUND_VALIDATORS
+            and self.code_gen_variable.defined_base_type in ('int', 'double')
+        )
+
+    def has_expression(self) -> bool:
+        return any(
+            self.is_expression(value)
+            for arg in self.arguments
+            for value in (arg if isinstance(arg, list) else [arg])
+        )
+
+    def argument_to_str(self, arg) -> str:
+        if self.is_expression(arg):
+            return arg
+        return self.code_gen_variable.get_python_val_to_str_func(arg)(arg)
+
     def __str__(self):
         function_name = self.code_gen_variable.conversion.get_func_signature(
             self.function_name, self.code_gen_variable.lang_base_type
@@ -753,15 +793,10 @@ class ValidationFunction:
         for arg in self.arguments:
             if isinstance(arg, list):
                 code += ', ' + open_bracket
-                for a in arg[:-1]:
-                    val_func = self.code_gen_variable.get_python_val_to_str_func(a)
-                    code += val_func(a) + ', '
-                val_func = self.code_gen_variable.get_python_val_to_str_func(arg[-1])
-                code += val_func(arg[-1])
+                code += ', '.join(self.argument_to_str(a) for a in arg)
                 code += close_bracket
             else:
-                val_func = self.code_gen_variable.get_python_val_to_str_func(arg)
-                code += ', ' + val_func(arg)
+                code += ', ' + self.argument_to_str(arg)
         code += ')'
 
         return code
