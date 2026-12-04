@@ -191,6 +191,8 @@ for name, value in params.to_dict()["background"].items():
   node.get_logger().info("%s: %s" % (name, value))
 ```
 
+The name `to_dict` is reserved in Python: a parameter or group named `to_dict` at the root of the definition is rejected when the module is generated, and a map key with the name of a member of its struct (e.g. a joint named `to_dict` in a map at the root) raises a `ValueError` when the entry is added.
+
 ### Use example yaml files in tests
 When using parameter library generation it can happen that there are issues when executing tests since parameters are not defined and the library defines them as mandatory.
 To overcome this it is recommended to define example yaml files for tests and use them as follows:

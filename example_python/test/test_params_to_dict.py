@@ -30,6 +30,11 @@
 
 import array
 import math
+import os
+
+import pytest
+import rclpy
+from rclpy.node import Node
 
 from generate_parameter_module_example.admittance_parameters import (
     admittance_controller,
@@ -85,3 +90,43 @@ def test_to_dict_copies_arrays():
     assert params_dict['fixed_array'] == [1.0, 2.0, 3.0]
     assert list(params.fixed_array) == [1.0, 2.0]
     assert params.joints == ['joint1', 'joint2', 'joint3']
+
+
+def test_map_keys_cannot_hide_struct_members():
+    params = admittance_controller.Params()
+
+    # the root Params holds the entries of __map_joints
+    with pytest.raises(ValueError, match="map entry 'to_dict'.*Params struct"):
+        params.add_entry('to_dict')
+    with pytest.raises(ValueError, match="map entry 'add_entry'"):
+        params.pid.add_entry('add_entry')
+
+    assert params.to_dict()['pid'] == {'rate': 0.005}
+    assert 'to_dict' not in params.to_dict()
+
+
+def test_listener_rejects_a_joint_named_to_dict():
+    config = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        '..',
+        'config',
+        'implementation.yaml',
+    )
+    context = rclpy.Context()
+    rclpy.init(
+        args=['--ros-args', '--params-file', config, '-p', 'joints:=[to_dict]'],
+        context=context,
+    )
+    try:
+        node = Node(
+            'admittance_controller',
+            context=context,
+            automatically_declare_parameters_from_overrides=True,
+        )
+        try:
+            with pytest.raises(ValueError, match="map entry 'to_dict'"):
+                admittance_controller.ParamListener(node)
+        finally:
+            node.destroy_node()
+    finally:
+        rclpy.shutdown(context=context)
