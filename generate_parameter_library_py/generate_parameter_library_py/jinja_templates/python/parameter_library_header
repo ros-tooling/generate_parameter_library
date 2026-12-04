@@ -8,6 +8,7 @@ from rcl_interfaces.msg import FloatingPointRange, IntegerRange
 from rclpy.clock import Clock
 from rclpy.exceptions import InvalidParameterValueException
 from rclpy.time import Time
+import array
 import copy
 import enum
 import sys
@@ -36,6 +37,31 @@ self.stamp_ = Time()
 {{sub_struct_python_instances}}
 
 {% endfilter -%}
+def to_dict(self):
+    """
+    Return the parameter values as a nested dictionary.
+
+    Structs and mapped entries become nested dictionaries, in the same layout
+    that ParamListener.set_params_from_dict accepts. Enum values are returned
+    as their strings and arrays as new lists.
+
+    :return: A dictionary of parameter values keyed by parameter name
+    """
+    def to_dict_value(value):
+        if isinstance(value, enum.Enum):
+            return value.value
+        if isinstance(value, (list, tuple, array.array)):
+            return list(value)
+        if hasattr(value, '__dict__'):
+            return {name: to_dict_value(field) for name, field in vars(value).items()}
+        return value
+
+    return {
+        name: to_dict_value(value)
+        for name, value in vars(self).items()
+        if name != 'stamp_'
+    }
+
 {{sub_struct_content-}}
 {%- endfilter %}
 {%- endfilter %}
