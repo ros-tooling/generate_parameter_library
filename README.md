@@ -181,6 +181,16 @@ def main(args=None):
     (color.r, color.g, color.b))
 ```
 
+To iterate over the parameters or log them, `to_dict()` returns the values of a Python `Params` struct as a nested dictionary.
+Structs and mapped entries become nested dictionaries in the same layout that `ParamListener.set_params_from_dict()` accepts.
+Enum values are returned as plain strings and arrays as lists:
+
+```python
+params = param_listener.get_params()
+for name, value in params.to_dict()["background"].items():
+  node.get_logger().info("%s: %s" % (name, value))
+```
+
 ### Use example yaml files in tests
 When using parameter library generation it can happen that there are issues when executing tests since parameters are not defined and the library defines them as mandatory.
 To overcome this it is recommended to define example yaml files for tests and use them as follows:
