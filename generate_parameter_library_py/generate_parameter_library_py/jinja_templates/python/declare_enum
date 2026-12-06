@@ -1,0 +1,4 @@
+class {{enum_name}}(str, enum.Enum):
+{%- for enumerator in enumerators %}
+    {{enumerator.name}} = "{{enumerator.value}}"
+{%- endfor %}

@@ -20,9 +20,11 @@ on:
       - '.github/workflows/python-install-paths.yaml'
 
 concurrency:
-  # cancel previous runs of the same workflow, except for pushes on given branches
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/heads') }}
+  # PR runs share a group per PR, so a new push cancels the superseded run.
+  # All other runs (push, schedule, manual) get a unique group: a group holds only one
+  # pending run, so sharing one would silently drop queued branch/scheduled runs.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -45,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ros:${{ matrix.ROS_DISTRO }}-ros-base
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: src
           sparse-checkout: |
