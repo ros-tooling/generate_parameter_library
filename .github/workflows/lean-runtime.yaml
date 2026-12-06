@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ros:${{ matrix.ROS_DISTRO }}-ros-base
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: src
 
@@ -69,7 +69,7 @@ jobs:
     # ros-core instead of ros-base: no build tools or dev packages that could hide a missing dependency
     container: ros:${{ matrix.ROS_DISTRO }}-ros-core
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: src
 
