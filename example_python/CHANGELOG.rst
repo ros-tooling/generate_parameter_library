@@ -2,6 +2,17 @@
 Changelog for package generate_parameter_module_example
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Add enum parameter type (backport `#446 <https://github.com/ros-tooling/generate_parameter_library/issues/446>`_ `#448 <https://github.com/ros-tooling/generate_parameter_library/issues/448>`_) (`#459 <https://github.com/ros-tooling/generate_parameter_library/issues/459>`_)
+* Made fields in python structs assigned per-instance instead of at the class scope (`#351 <https://github.com/ros-tooling/generate_parameter_library/issues/351>`_) (`#457 <https://github.com/ros-tooling/generate_parameter_library/issues/457>`_)
+* Update repository URLs to ros-tooling org (`#438 <https://github.com/ros-tooling/generate_parameter_library/issues/438>`_) (`#454 <https://github.com/ros-tooling/generate_parameter_library/issues/454>`_)
+* Install parameter definitions to share/<package>/parameter_definitions (`#419 <https://github.com/ros-tooling/generate_parameter_library/issues/419>`_) (`#453 <https://github.com/ros-tooling/generate_parameter_library/issues/453>`_)
+* Name the offending element and bound in element bound messages (`#410 <https://github.com/ros-tooling/generate_parameter_library/issues/410>`_) (`#426 <https://github.com/ros-tooling/generate_parameter_library/issues/426>`_)
+* Use implentation.yaml for example_python tests (`#399 <https://github.com/ros-tooling/generate_parameter_library/issues/399>`_) (`#424 <https://github.com/ros-tooling/generate_parameter_library/issues/424>`_)
+* Fix python install paths (`#393 <https://github.com/ros-tooling/generate_parameter_library/issues/393>`_) (`#421 <https://github.com/ros-tooling/generate_parameter_library/issues/421>`_)
+* Contributors: Christoph Fröhlich
+
 0.7.7 (2026-10-05)
 ------------------
 * fix that if no parameter is updated, the user callback is not called (backport `#383 <https://github.com/PickNikRobotics/generate_parameter_library/issues/383>`_) (`#386 <https://github.com/PickNikRobotics/generate_parameter_library/issues/386>`_)

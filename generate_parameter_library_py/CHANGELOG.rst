@@ -2,6 +2,27 @@
 Changelog for package generate_parameter_library_py
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Add enum parameter type (backport `#446 <https://github.com/ros-tooling/generate_parameter_library/issues/446>`_ `#448 <https://github.com/ros-tooling/generate_parameter_library/issues/448>`_) (`#459 <https://github.com/ros-tooling/generate_parameter_library/issues/459>`_)
+* Validate fixed-size parameter defaults (`#374 <https://github.com/ros-tooling/generate_parameter_library/issues/374>`_) (`#458 <https://github.com/ros-tooling/generate_parameter_library/issues/458>`_)
+* Made fields in python structs assigned per-instance instead of at the class scope (`#351 <https://github.com/ros-tooling/generate_parameter_library/issues/351>`_) (`#457 <https://github.com/ros-tooling/generate_parameter_library/issues/457>`_)
+* Update repository URLs to ros-tooling org (`#438 <https://github.com/ros-tooling/generate_parameter_library/issues/438>`_) (`#454 <https://github.com/ros-tooling/generate_parameter_library/issues/454>`_)
+* Install parameter definitions to share/<package>/parameter_definitions (`#419 <https://github.com/ros-tooling/generate_parameter_library/issues/419>`_) (`#453 <https://github.com/ros-tooling/generate_parameter_library/issues/453>`_)
+* Validator: name nested sequences in array type errors (`#418 <https://github.com/ros-tooling/generate_parameter_library/issues/418>`_) (`#437 <https://github.com/ros-tooling/generate_parameter_library/issues/437>`_)
+* Validator: add --node to check only the node that loads the configs (`#416 <https://github.com/ros-tooling/generate_parameter_library/issues/416>`_) (`#436 <https://github.com/ros-tooling/generate_parameter_library/issues/436>`_)
+* Validator: merge several --config files like the parameter files of one node (`#413 <https://github.com/ros-tooling/generate_parameter_library/issues/413>`_) (`#435 <https://github.com/ros-tooling/generate_parameter_library/issues/435>`_)
+* Python install paths: clean up generated modules and extend CI coverage (`#400 <https://github.com/ros-tooling/generate_parameter_library/issues/400>`_) (`#432 <https://github.com/ros-tooling/generate_parameter_library/issues/432>`_)
+* Report wrong default_value types as definition errors (`#408 <https://github.com/ros-tooling/generate_parameter_library/issues/408>`_) (`#430 <https://github.com/ros-tooling/generate_parameter_library/issues/430>`_)
+* Recognize a parameter by its type field, not by its first key (`#407 <https://github.com/ros-tooling/generate_parameter_library/issues/407>`_) (`#429 <https://github.com/ros-tooling/generate_parameter_library/issues/429>`_)
+* Accept an output file name without a directory in the generators (`#409 <https://github.com/ros-tooling/generate_parameter_library/issues/409>`_) (`#428 <https://github.com/ros-tooling/generate_parameter_library/issues/428>`_)
+* Load parameter definitions with the safe YAML loader (`#406 <https://github.com/ros-tooling/generate_parameter_library/issues/406>`_) (`#427 <https://github.com/ros-tooling/generate_parameter_library/issues/427>`_)
+* Name the offending element and bound in element bound messages (`#410 <https://github.com/ros-tooling/generate_parameter_library/issues/410>`_) (`#426 <https://github.com/ros-tooling/generate_parameter_library/issues/426>`_)
+* Add a standalone configuration validator (`#312 <https://github.com/ros-tooling/generate_parameter_library/issues/312>`_) (`#388 <https://github.com/ros-tooling/generate_parameter_library/issues/388>`_) (`#422 <https://github.com/ros-tooling/generate_parameter_library/issues/422>`_)
+* Fix python install paths (`#393 <https://github.com/ros-tooling/generate_parameter_library/issues/393>`_) (`#421 <https://github.com/ros-tooling/generate_parameter_library/issues/421>`_)
+* Validate bound validators against parameter types (backport `#373 <https://github.com/ros-tooling/generate_parameter_library/issues/373>`_) (`#395 <https://github.com/ros-tooling/generate_parameter_library/issues/395>`_)
+* Contributors: Christoph Fröhlich, mergify[bot]
+
 0.7.7 (2026-10-05)
 ------------------
 * fix that if no parameter is updated, the user callback is not called (backport `#383 <https://github.com/PickNikRobotics/generate_parameter_library/issues/383>`_) (`#386 <https://github.com/PickNikRobotics/generate_parameter_library/issues/386>`_)
