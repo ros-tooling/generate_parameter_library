@@ -15,16 +15,15 @@
 """Generated Python modules only import what generate_parameter_library_runtime_py provides."""
 
 import ast
+import sys
 
 from generate_parameter_library_py.generate_python_module import run as run_python
 
-# What generate_parameter_library_runtime_py and the standard library provide.
+# What generate_parameter_library_runtime_py provides, besides the standard library.
 RUNTIME_MODULES = {
-    'copy',
     'generate_parameter_library_runtime_py',
     'rcl_interfaces',
     'rclpy',
-    'sys',
 }
 
 
@@ -44,4 +43,4 @@ def test_generated_module_imports_only_runtime_packages(tmp_path):
         elif isinstance(node, ast.ImportFrom):
             imported.add(node.module.split('.')[0])
 
-    assert imported <= RUNTIME_MODULES
+    assert imported - sys.stdlib_module_names <= RUNTIME_MODULES
