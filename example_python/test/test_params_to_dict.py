@@ -100,12 +100,31 @@ def test_map_keys_cannot_hide_struct_members():
         params.add_entry('to_dict')
     with pytest.raises(ValueError, match="map entry 'add_entry'"):
         params.pid.add_entry('add_entry')
+    # fields are instance attributes, so they are checked on the value
+    with pytest.raises(ValueError, match="map entry 'joints'"):
+        params.add_entry('joints')
+    with pytest.raises(ValueError, match="map entry 'interpolation_mode'"):
+        params.add_entry('interpolation_mode')
+    with pytest.raises(ValueError, match="map entry 'rate'"):
+        params.pid.add_entry('rate')
 
     assert params.to_dict()['pid'] == {'rate': 0.005}
+    assert params.joints == ['joint1', 'joint2', 'joint3']
+    assert params.interpolation_mode == 'spline'
     assert 'to_dict' not in params.to_dict()
 
 
-def test_listener_rejects_a_joint_named_to_dict():
+def test_add_entry_returns_the_existing_entry():
+    params = admittance_controller.Params()
+    params.pid.add_entry('joint1').p = 2.0
+
+    # a parameter refresh adds the same entries again
+    assert params.pid.add_entry('joint1').p == 2.0
+    assert params.pid.get_entry('joint1') is params.pid.add_entry('joint1')
+
+
+@pytest.mark.parametrize('joint', ['to_dict', 'interpolation_mode'])
+def test_listener_rejects_a_joint_named_like_a_member(joint):
     config = os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
         '..',
@@ -114,7 +133,7 @@ def test_listener_rejects_a_joint_named_to_dict():
     )
     context = rclpy.Context()
     rclpy.init(
-        args=['--ros-args', '--params-file', config, '-p', 'joints:=[to_dict]'],
+        args=['--ros-args', '--params-file', config, '-p', f'joints:=[{joint}]'],
         context=context,
     )
     try:
@@ -124,7 +143,7 @@ def test_listener_rejects_a_joint_named_to_dict():
             automatically_declare_parameters_from_overrides=True,
         )
         try:
-            with pytest.raises(ValueError, match="map entry 'to_dict'"):
+            with pytest.raises(ValueError, match=f"map entry '{joint}'"):
                 admittance_controller.ParamListener(node)
         finally:
             node.destroy_node()

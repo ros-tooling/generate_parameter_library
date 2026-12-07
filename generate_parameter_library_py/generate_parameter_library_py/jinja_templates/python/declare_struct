@@ -21,17 +21,20 @@ pass
 {% if not struct_instance|length -%}
 __map_type = __{{struct_name}}
 def add_entry(self, name):
-    # A key named like a method or type of the struct (e.g. to_dict) would
-    # return that member instead of an entry and hide it from the struct.
-    if hasattr(type(self), name):
+    # A key named like a field, method or type of the struct (e.g. to_dict)
+    # would return that member instead of an entry and hide it from the
+    # struct. Entries added before (on a parameter refresh) are returned.
+    entry = getattr(self, name, self.__map_type)
+    if entry is self.__map_type:
+        entry = self.__map_type()
+        setattr(self, name, entry)
+    elif not isinstance(entry, self.__map_type):
         raise ValueError(
             f'Cannot add the map entry {name!r}: it is the name of a member '
             f'of the generated {type(self).__name__.lstrip("_")} struct. '
             'Rename the key.'
         )
-    if not hasattr(self, name):
-        setattr(self, name, self.__map_type())
-    return getattr(self, name)
+    return entry
 def get_entry(self, name):
     return getattr(self, name)
 {% endif -%}

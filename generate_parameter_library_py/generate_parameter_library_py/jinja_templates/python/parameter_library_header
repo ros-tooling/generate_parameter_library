@@ -41,9 +41,9 @@ def to_dict(self):
     """
     Return the parameter values as a nested dictionary.
 
-    Structs and mapped entries become nested dictionaries, in the same layout
-    that ParamListener.set_params_from_dict accepts. Enum values are returned
-    as their strings and arrays as new lists.
+    Structs and mapped entries become nested dictionaries whose keys follow
+    the parameter names. Enum values are returned as their strings, arrays as
+    new lists, and strings that have no value yet as None.
 
     :return: A dictionary of parameter values keyed by parameter name
     """

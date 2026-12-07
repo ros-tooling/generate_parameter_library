@@ -182,8 +182,8 @@ def main(args=None):
 ```
 
 To iterate over the parameters or log them, `to_dict()` returns the values of a Python `Params` struct as a nested dictionary.
-Structs and mapped entries become nested dictionaries in the same layout that `ParamListener.set_params_from_dict()` accepts.
-Enum values are returned as plain strings and arrays as lists:
+Structs and mapped entries become nested dictionaries whose keys follow the parameter names.
+Enum values are returned as plain strings, arrays as lists, and strings without a value yet (no default and not set) as `None`:
 
 ```python
 params = param_listener.get_params()
@@ -191,7 +191,7 @@ for name, value in params.to_dict()["background"].items():
   node.get_logger().info("%s: %s" % (name, value))
 ```
 
-The name `to_dict` is reserved in Python: a parameter or group named `to_dict` at the root of the definition is rejected when the module is generated, and a map key with the name of a member of its struct (e.g. a joint named `to_dict` in a map at the root) raises a `ValueError` when the entry is added.
+The name `to_dict` is reserved in Python: a parameter or group named `to_dict` at the root of the definition is rejected when the module is generated, and a map key with the name of a member of its struct (a field, method or type, e.g. a joint named `to_dict` or `interpolation_mode` in a map at the root) raises a `ValueError` when the entry is added.
 
 ### Use example yaml files in tests
 When using parameter library generation it can happen that there are issues when executing tests since parameters are not defined and the library defines them as mandatory.
