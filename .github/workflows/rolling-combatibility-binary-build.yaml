@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ROS_DISTRO: [kilted, jazzy, humble]
+        ROS_DISTRO: [jazzy, humble]
     with:
       ros_distro: ${{ matrix.ROS_DISTRO }}
       ros_repo: testing
