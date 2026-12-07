@@ -2,8 +2,8 @@
 Changelog for package generate_parameter_module_example
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+0.7.8 (2026-12-07)
+------------------
 * Add enum parameter type (backport `#446 <https://github.com/ros-tooling/generate_parameter_library/issues/446>`_ `#448 <https://github.com/ros-tooling/generate_parameter_library/issues/448>`_) (`#459 <https://github.com/ros-tooling/generate_parameter_library/issues/459>`_)
 * Made fields in python structs assigned per-instance instead of at the class scope (`#351 <https://github.com/ros-tooling/generate_parameter_library/issues/351>`_) (`#457 <https://github.com/ros-tooling/generate_parameter_library/issues/457>`_)
 * Update repository URLs to ros-tooling org (`#438 <https://github.com/ros-tooling/generate_parameter_library/issues/438>`_) (`#454 <https://github.com/ros-tooling/generate_parameter_library/issues/454>`_)

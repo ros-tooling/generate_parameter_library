@@ -36,7 +36,7 @@ package_name = 'generate_parameter_module_example'
 
 setup(
     name=package_name,
-    version='0.7.7',
+    version='0.7.8',
     packages=[package_name],
     cmdclass=parameter_cmdclass(
         'admittance_parameters',
