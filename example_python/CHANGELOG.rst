@@ -2,8 +2,8 @@
 Changelog for package generate_parameter_module_example
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.5.0 (2026-12-07)
+------------------
 * Add runtime packages for generated code (`#441 <https://github.com/ros-tooling/generate_parameter_library/issues/441>`_)
 * Upper-case the enumerators of enum parameters (`#448 <https://github.com/ros-tooling/generate_parameter_library/issues/448>`_)
 * Add enum parameter type (`#446 <https://github.com/ros-tooling/generate_parameter_library/issues/446>`_)

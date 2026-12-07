@@ -2,8 +2,8 @@
 Changelog for package generate_parameter_library_example_external
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.5.0 (2026-12-07)
+------------------
 * Add enum parameter type (`#446 <https://github.com/ros-tooling/generate_parameter_library/issues/446>`_)
 * Clean up rclpy and ament_index_python dependencies (`#440 <https://github.com/ros-tooling/generate_parameter_library/issues/440>`_)
 * Update repository URLs to ros-tooling org (`#438 <https://github.com/ros-tooling/generate_parameter_library/issues/438>`_)
