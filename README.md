@@ -56,6 +56,26 @@ turtlesim:
 <depend>generate_parameter_library</depend>
 ```
 
+A plain `<depend>` also installs the code generator and its Python dependencies wherever the package runs.
+To keep them off the target system, depend on the generator only at build time and on the runtime package of the generated code:
+
+```xml
+<!-- C++ (generate_parameter_library) -->
+<build_depend>generate_parameter_library</build_depend>
+<depend>generate_parameter_library_runtime_cpp</depend>
+
+<!-- Python built with setup.py (parameter_cmdclass) -->
+<build_depend>generate_parameter_library_py</build_depend>
+<exec_depend>generate_parameter_library_runtime_py</exec_depend>
+
+<!-- Python built with ament_cmake_python (generate_parameter_module) -->
+<build_depend>generate_parameter_library</build_depend>
+<exec_depend>generate_parameter_library_runtime_py</exec_depend>
+```
+
+`generate_parameter_library_runtime_cpp` is a `<depend>` rather than an `<exec_depend>` because the generated CMake target exports its dependencies to downstream packages.
+The validators used by generated Python modules moved from `generate_parameter_library_py.python_validators` to `generate_parameter_library_runtime_py.python_validators`. The old import still works where `generate_parameter_library_py` is installed, so custom validation modules should import from `generate_parameter_library_runtime_py.python_validators`.
+
 **CMakeLists.txt**
 ```cmake
 find_package(generate_parameter_library REQUIRED)
@@ -807,7 +827,10 @@ can gate a pipeline:
 ```yaml
 - name: Validate robot config
   run: |
-    pip install generate_parameter_library_py
+    # not on PyPI: install the generator together with its runtime package
+    pip install \
+      "git+https://github.com/ros-tooling/generate_parameter_library.git#subdirectory=generate_parameter_library_runtime_py" \
+      "git+https://github.com/ros-tooling/generate_parameter_library.git#subdirectory=generate_parameter_library_py"
     generate_parameter_library_validate \
       --param-definition src/navigation/config/nav_parameters.yaml \
       --param-definition src/behavior/config/behavior_parameters.yaml \
@@ -859,6 +882,5 @@ ROS2 Distro | Branch | Build status | Documentation | Package Build
 :---------: | :----: | :----------: | :-----------: | :---------------:
 **Rolling** | [`main`](https://github.com/ros-tooling/generate_parameter_library/tree/main) | [![Rolling Binary Build](https://github.com/ros-tooling/generate_parameter_library/actions/workflows/rolling-binary-build.yaml/badge.svg?branch=main)](https://github.com/ros-tooling/generate_parameter_library/actions/workflows/rolling-binary-build.yaml?branch=main) <br> [![Rolling Semi-Binary Build](https://github.com/ros-tooling/generate_parameter_library/actions/workflows/rolling-semi-binary-build.yaml/badge.svg?branch=main)](https://github.com/ros-tooling/generate_parameter_library/actions/workflows/rolling-semi-binary-build.yaml?branch=main) <br> [![build.ros2.org](https://build.ros2.org/buildStatus/icon?job=Rdev__generate_parameter_library__ubuntu_resolute_amd64&subject=build.ros2.org)](https://build.ros2.org/job/Rdev__generate_parameter_library__ubuntu_resolute_amd64/) | [Documentation](https://docs.ros.org/en/rolling/p/generate_parameter_library/) | [![Build Status](https://build.ros2.org/buildStatus/icon?job=Rbin_uR64__generate_parameter_library__ubuntu_resolute_amd64__binary)](https://build.ros2.org/job/Rbin_uR64__generate_parameter_library__ubuntu_resolute_amd64__binary/) <br> [![Build Status](https://build.ros2.org/buildStatus/icon?job=Rbin_uR64__generate_parameter_library_py__ubuntu_resolute_amd64__binary)](https://build.ros2.org/job/Rbin_uR64__generate_parameter_library_py__ubuntu_resolute_amd64__binary/)
 **Lyrical** | [`main`](https://github.com/ros-tooling/generate_parameter_library/tree/main) | see above <br> [![build.ros2.org](https://build.ros2.org/buildStatus/icon?job=Ldev__generate_parameter_library__ubuntu_resolute_amd64&subject=build.ros2.org)](https://build.ros2.org/job/Ldev__generate_parameter_library__ubuntu_resolute_amd64/) | [Documentation](https://docs.ros.org/en/rolling/p/generate_parameter_library/) | [![Build Status](https://build.ros2.org/buildStatus/icon?job=Lbin_uR64__generate_parameter_library__ubuntu_resolute_amd64__binary)](https://build.ros2.org/job/Lbin_uR64__generate_parameter_library__ubuntu_resolute_amd64__binary/) <br> [![Build Status](https://build.ros2.org/buildStatus/icon?job=Lbin_uR64__generate_parameter_library_py__ubuntu_resolute_amd64__binary)](https://build.ros2.org/job/Lbin_uR64__generate_parameter_library_py__ubuntu_resolute_amd64__binary/)
-**Kilted** | [`humble`](https://github.com/ros-tooling/generate_parameter_library/tree/humble) | see below <br> [![build.ros2.org](https://build.ros2.org/buildStatus/icon?job=Kdev__generate_parameter_library__ubuntu_noble_amd64&subject=build.ros2.org)](https://build.ros2.org/job/Kdev__generate_parameter_library__ubuntu_noble_amd64/) | [Documentation](https://docs.ros.org/en/kilted/p/generate_parameter_library/) | [![Build Status](https://build.ros2.org/buildStatus/icon?job=Kbin_uN64__generate_parameter_library__ubuntu_noble_amd64__binary)](https://build.ros2.org/job/Kbin_uN64__generate_parameter_library__ubuntu_noble_amd64__binary/) <br> [![Build Status](https://build.ros2.org/buildStatus/icon?job=Kbin_uN64__generate_parameter_library_py__ubuntu_noble_amd64__binary)](https://build.ros2.org/job/Kbin_uN64__generate_parameter_library_py__ubuntu_noble_amd64__binary/)
 **Jazzy** | [`humble`](https://github.com/ros-tooling/generate_parameter_library/tree/humble) | see below <br> [![build.ros2.org](https://build.ros2.org/buildStatus/icon?job=Jdev__generate_parameter_library__ubuntu_noble_amd64&subject=build.ros2.org)](https://build.ros2.org/job/Jdev__generate_parameter_library__ubuntu_noble_amd64/) | [Documentation](https://docs.ros.org/en/jazzy/p/generate_parameter_library/) | [![Build Status](https://build.ros2.org/buildStatus/icon?job=Jbin_uN64__generate_parameter_library__ubuntu_noble_amd64__binary)](https://build.ros2.org/job/Jbin_uN64__generate_parameter_library__ubuntu_noble_amd64__binary/) <br> [![Build Status](https://build.ros2.org/buildStatus/icon?job=Jbin_uN64__generate_parameter_library_py__ubuntu_noble_amd64__binary)](https://build.ros2.org/job/Jbin_uN64__generate_parameter_library_py__ubuntu_noble_amd64__binary/)
 **Humble** | [`humble`](https://github.com/ros-tooling/generate_parameter_library/tree/humble) | [![Humble Binary Build](https://github.com/ros-tooling/generate_parameter_library/actions/workflows/humble-binary-build.yaml/badge.svg?branch=humble)](https://github.com/ros-tooling/generate_parameter_library/actions/workflows/humble-binary-build.yaml?branch=humble) <br> [![Humble Semi-Binary Build](https://github.com/ros-tooling/generate_parameter_library/actions/workflows/humble-semi-binary-build.yaml/badge.svg?branch=humble)](https://github.com/ros-tooling/generate_parameter_library/actions/workflows/humble-semi-binary-build.yaml?branch=humble) <br> [![build.ros2.org](https://build.ros2.org/buildStatus/icon?job=Hdev__generate_parameter_library__ubuntu_jammy_amd64&subject=build.ros2.org)](https://build.ros2.org/job/Hdev__generate_parameter_library__ubuntu_jammy_amd64/) | [Documentation](https://docs.ros.org/en/humble/p/generate_parameter_library/) | [![Build Status](https://build.ros2.org/buildStatus/icon?job=Hbin_uJ64__generate_parameter_library__ubuntu_jammy_amd64__binary)](https://build.ros2.org/job/Hbin_uJ64__generate_parameter_library__ubuntu_jammy_amd64__binary/) <br> [![Build Status](https://build.ros2.org/buildStatus/icon?job=Hbin_uJ64__generate_parameter_library_py__ubuntu_jammy_amd64__binary)](https://build.ros2.org/job/Hbin_uJ64__generate_parameter_library_py__ubuntu_jammy_amd64__binary/)

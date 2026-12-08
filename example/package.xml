@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>generate_parameter_library_example</name>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
   <description>Example usage of generate_parameter_library.</description>
   <maintainer email="bence.magyar.robotics@gmail.com">bmagyar</maintainer>
   <maintainer email="christoph.froehlich@ait.ac.at">christophfroehlich</maintainer>
@@ -12,7 +12,8 @@
   <license>BSD-3-Clause</license>
   <author email="paul.gesel@picknik.ai">Paul Gesel</author>
 
-  <depend>generate_parameter_library</depend>
+  <build_depend>generate_parameter_library</build_depend>
+  <depend>generate_parameter_library_runtime_cpp</depend>
   <depend>rclcpp</depend>
   <depend>rclcpp_components</depend>
   <depend>ros2_control_cmake</depend>

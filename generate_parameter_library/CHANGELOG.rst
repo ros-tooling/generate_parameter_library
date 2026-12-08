@@ -2,6 +2,12 @@
 Changelog for package generate_parameter_library
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+1.5.0 (2026-12-07)
+------------------
+* Add runtime packages for generated code (`#441 <https://github.com/ros-tooling/generate_parameter_library/issues/441>`_)
+* Clean up rclpy and ament_index_python dependencies (`#440 <https://github.com/ros-tooling/generate_parameter_library/issues/440>`_)
+* Contributors: Christoph Fröhlich
+
 1.4.0 (2026-11-17)
 ------------------
 * Install parameter definitions to share/<package>/parameter_definitions (`#419 <https://github.com/ros-tooling/generate_parameter_library/issues/419>`_)

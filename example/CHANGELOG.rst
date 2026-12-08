@@ -2,6 +2,16 @@
 Changelog for package generate_parameter_library_example
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+1.5.0 (2026-12-07)
+------------------
+* Add runtime packages for generated code (`#441 <https://github.com/ros-tooling/generate_parameter_library/issues/441>`_)
+* Upper-case the enumerators of enum parameters (`#448 <https://github.com/ros-tooling/generate_parameter_library/issues/448>`_)
+* Add enum parameter type (`#446 <https://github.com/ros-tooling/generate_parameter_library/issues/446>`_)
+* Clean up rclpy and ament_index_python dependencies (`#440 <https://github.com/ros-tooling/generate_parameter_library/issues/440>`_)
+* replace lowest/max double bounds with +/- infinity (`#378 <https://github.com/ros-tooling/generate_parameter_library/issues/378>`_)
+* Update repository URLs to ros-tooling org (`#438 <https://github.com/ros-tooling/generate_parameter_library/issues/438>`_)
+* Contributors: Christian Rauch, Christoph Fröhlich, Grimace (奶昔大哥), Tim Clephas
+
 1.4.0 (2026-11-17)
 ------------------
 * Install parameter definitions to share/<package>/parameter_definitions (`#419 <https://github.com/ros-tooling/generate_parameter_library/issues/419>`_)
