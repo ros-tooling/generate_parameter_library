@@ -677,6 +677,20 @@ class DeclareStruct:
                 )
             taken.add(name)
 
+    def check_python_params_names(self):
+        """Reject root parameters and groups that would hide Params.to_dict()."""
+        names = [x.code_gen_variable.name for x in self.fields]
+        names += [
+            x.struct_name
+            for x in self.sub_structs
+            if not is_mapped_parameter(x.struct_name)
+        ]
+        if 'to_dict' in names:
+            raise compile_error(
+                'The parameter or group to_dict would hide the to_dict() method '
+                'of the generated Python Params. Rename it.'
+            )
+
     def sub_struct_content(self):
         content = ''.join(str(x) for x in self.sub_structs)
         return str(content)
@@ -1375,6 +1389,8 @@ class GenerateCode:
 
             # The parameters of the root element are fields of Params.
             sub_struct.check_enum_names(pascal_case(name) if nested_name else 'Params')
+            if not nested_name and self.language == 'python':
+                sub_struct.check_python_params_names()
             self.struct_tree = cur_struct_tree
             self.stack_struct_tree = cur_stack_struct_tree
         else:
