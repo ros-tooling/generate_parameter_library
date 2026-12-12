@@ -54,7 +54,7 @@ jobs:
             --exclude=install/generate_parameter_library_py \
             install
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: install-${{ matrix.ROS_DISTRO }}
           path: install.tgz
