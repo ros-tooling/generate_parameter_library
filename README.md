@@ -389,6 +389,20 @@ The built-in validator functions provided by this package are:
 
 Note: `lt<>`, `gt<>`, `lt_eq<>`, or `gt_eq<>` cannot be used together with `bounds<>`.
 
+The arguments of these validators, and of the element bound validators for arrays, can also be an expression of the generated code instead of a number.
+This lets a `double` or `int` parameter take its limits from a constant that already exists, for example in a driver header passed to `generate_parameter_library()`:
+
+```yaml
+gain:
+  type: double
+  default_value: 0.0
+  validation:
+    bounds<>: [device_params::Gain::min, device_params::Gain::max]
+```
+
+The expression is written into the validator call and into the range of the parameter descriptor as it is, so it has to be valid in the generated language (C++ or Python).
+`validate_parameter_config` cannot evaluate it and reports such a validator as not checked.
+
 **String validators**
 | Function     | Arguments           | Description                                    |
 | ------------ | ------------------- | ---------------------------------------------- |

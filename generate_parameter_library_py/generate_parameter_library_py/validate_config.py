@@ -347,6 +347,16 @@ def run_validations(parameter: DeclaredParameter, value: Any) -> List[Tuple[str,
                 )
             )
             continue
+        if validation.has_expression():
+            results.append(
+                (
+                    WARNING,
+                    f'validator {validation.function_name} compares against an '
+                    f'expression of the generated code that cannot be evaluated '
+                    f'here, not checked',
+                )
+            )
+            continue
         try:
             result = function(
                 _ValidatorParam(parameter.name, value), *validation.arguments
