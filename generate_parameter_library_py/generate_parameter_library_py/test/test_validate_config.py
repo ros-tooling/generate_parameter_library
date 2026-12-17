@@ -126,6 +126,17 @@ def errors(diagnostics):
     return [d for d in diagnostics if d.severity == 'ERROR']
 
 
+@pytest.mark.parametrize('params', ['[1, 2]', '5', 'hello'])
+def test_ros_parameters_that_is_not_a_mapping_is_rejected(workspace, definition, params):
+    config = write(
+        workspace,
+        'config.yaml',
+        f'my_node:\n  ros__parameters: {params}\n',
+    )
+    with pytest.raises(ConfigError, match='ros__parameters must be a mapping'):
+        validate([definition], [config])
+
+
 def test_valid_config_reports_nothing(workspace, definition):
     config = write(
         workspace,
