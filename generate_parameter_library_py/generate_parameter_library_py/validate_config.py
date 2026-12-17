@@ -591,7 +591,13 @@ def node_sections(document: Dict) -> Dict[str, Dict[str, Any]]:
                         f'{name} contains a repeated forward slash, '
                         f'rcl_yaml_param_parser rejects the whole file'
                     )
-                sections[name] = value[ROS_PARAMETERS_KEY] or {}
+                params = value[ROS_PARAMETERS_KEY]
+                if params is not None and not isinstance(params, dict):
+                    raise ConfigError(
+                        f'{name}.{ROS_PARAMETERS_KEY} must be a mapping, '
+                        f'rcl_yaml_param_parser rejects the whole file'
+                    )
+                sections[name] = params or {}
                 continue
             walk(value, name)
 
