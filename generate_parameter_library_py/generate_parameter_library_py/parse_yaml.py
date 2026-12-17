@@ -1224,8 +1224,10 @@ class GenerateCode:
             try:
                 # SafeLoader: a definition is plain data, and a python/* tag in
                 # it must not run code during a build or a validation.
-                docs = yaml.load_all(f, Loader=yaml.SafeLoader)
-                doc = list(docs)[0]
+                docs = list(yaml.load_all(f, Loader=yaml.SafeLoader))
+                if not docs:
+                    raise compile_error('The yaml definition file is empty')
+                doc = docs[0]
             except ParserError as e:
                 raise compile_error(str(e))
             except ScannerError as e:
@@ -1233,7 +1235,7 @@ class GenerateCode:
             except yaml.YAMLError as e:
                 raise compile_error(str(e))
 
-            if len(doc) != 1:
+            if not isinstance(doc, dict) or len(doc) != 1:
                 raise compile_error(
                     'The yaml definition must only have one root element'
                 )
@@ -1368,10 +1370,17 @@ class GenerateCode:
             self.stack_struct_tree.add_sub_struct(sub_stack_struct)
             self.stack_struct_tree = sub_stack_struct
             for key in root_map:
-                if isinstance(root_map[key], dict):
-                    nested_name.append(name)
-                    self.parse_dict(key, root_map[key], nested_name)
-                    nested_name.pop()
+                if not isinstance(root_map[key], dict):
+                    path = '.'.join(
+                        ([*nested_name[1:], name] if nested_name else []) + [str(key)]
+                    )
+                    raise compile_error(
+                        f"Invalid syntax in parameter {path}. "
+                        f"'{key}' must be a mapping with a 'type'"
+                    )
+                nested_name.append(name)
+                self.parse_dict(key, root_map[key], nested_name)
+                nested_name.pop()
 
             # The parameters of the root element are fields of Params.
             sub_struct.check_enum_names(pascal_case(name) if nested_name else 'Params')

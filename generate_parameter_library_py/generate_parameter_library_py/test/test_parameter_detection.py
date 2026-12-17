@@ -65,3 +65,21 @@ def test_group_containing_a_parameter_named_type(tmp_path):
 def test_empty_group_is_a_syntax_error(tmp_path):
     with pytest.raises(YAMLSyntaxError):
         parse(tmp_path, 'key_order:\n' '  group: {}\n')
+
+
+def test_scalar_entry_in_a_group_is_a_syntax_error(tmp_path):
+    with pytest.raises(YAMLSyntaxError):
+        parse(
+            tmp_path,
+            'key_order:\n'
+            '  group:\n'
+            '    good:\n'
+            '      type: int\n'
+            '    bad: 5\n',
+        )
+
+
+@pytest.mark.parametrize('text', ['', '# only a comment\n', '---\n'])
+def test_empty_definition_is_a_syntax_error(tmp_path, text):
+    with pytest.raises(YAMLSyntaxError):
+        parse(tmp_path, text)
